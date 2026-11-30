@@ -1,3 +1,10 @@
 package org.example;
 
-public record Pokemon(int id, String name, String type1, String type2) {}
+import java.util.List;
+
+public record Pokemon(int id, String name, List<Types> types) {
+    @Override
+    public String toString() {
+        return "#" + id + " - " + name + " - tipi: " + types.toString();
+    }
+}
