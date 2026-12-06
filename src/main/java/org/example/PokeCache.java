@@ -3,6 +3,7 @@ package org.example;
 import java.sql.SQLException;
 import java.util.Optional;
 
+import static java.lang.IO.print;
 import static java.lang.IO.println;
 
 public class PokeCache {
@@ -26,17 +27,22 @@ public class PokeCache {
         return instance;
     }
 
-    public static Optional<Pokemon> getPokemonByID(Integer ID) {
+    public Optional<Pokemon> getPokemonByID(Integer ID) {
         Optional<Pokemon> pokemonOptional = dbInstance.getCachedPokemon(ID);
         if (pokemonOptional.isEmpty()) {
             try {
                 Pokemon p = API.getPokemonById(ID);
+                if (dbInstance.savePokemonInDB(p)) {
+                    println("Pokemon salvato nella cache");
+                }
                 return Optional.of(p);
             } catch (RuntimeException e) {
                 println("Errore nella query all'API: " + e.getMessage());
                 return Optional.empty();
             }
+        } else {
+            println("Restituito pokemon con ID " + ID + " dalla cache");
+            return pokemonOptional;
         }
-        return pokemonOptional;
     }
 }

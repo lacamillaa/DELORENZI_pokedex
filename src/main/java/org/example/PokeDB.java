@@ -25,6 +25,7 @@ public class PokeDB {
         try {
             if (connection == null || !connection.isValid(5)) {
                 println("La connessione è scaduta o invalida");
+                return Optional.empty();
             }
         } catch (SQLException e) {
             System.err.println("La connessione è scaduta o invalida");
@@ -55,5 +56,37 @@ public class PokeDB {
             return Optional.empty();
         }
         return Optional.empty();
+    }
+
+    public boolean savePokemonInDB(Pokemon p) {
+        try {
+            if (connection == null || !connection.isValid(5)) {
+                println("La connessione è scaduta o invalida");
+                return false;
+            }
+        } catch (SQLException e) {
+            System.err.println("La connessione è scaduta o invalida");
+            return false;
+        }
+
+        String query = "INSERT INTO pokemon(ID, name, type1, type2, ntypes) VALUES (?, ?, ?, ?, ?)";
+        try {
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setInt(1, p.id());
+            statement.setString(2, p.name());
+            statement.setString(3, p.types().get(0).type().name());
+            if (p.types().size() == 1) {
+                statement.setString(4, null);
+                statement.setInt(5, 1);
+            } else {
+                statement.setString(4, p.types().get(1).type().name());
+                statement.setInt(5, 2);
+            }
+            statement.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            println("Errore nella query: " + e.getMessage());
+            return false;
+        }
     }
 }

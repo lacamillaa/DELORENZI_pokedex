@@ -7,19 +7,15 @@ import static java.lang.IO.*;
 
 public class Main {
     static void main() {
-        try {
-            Optional<Pokemon> p = PokeDB.getInstance().getCachedPokemon(1);
-            if (p.isEmpty()) {
-                println("Questo pokemon non è presente nella cache");
+        for (int id = 1; id <= 100; id++) {
+            try {
+                Optional<Pokemon> poke = PokeCache.getInstance().getPokemonByID(id);
+                if (poke.isEmpty()) println("Pokemon non esistente");
+                else println(poke.get());
             }
-            else {
-                println(p.get());
+            catch (RuntimeException e) {
+                println(e.getMessage());
             }
-        } catch (SQLException e) {
-            println("Errore nella connessione al database");
-        }
-        catch (RuntimeException e) {
-            println(e.getMessage());
         }
     }
 }
