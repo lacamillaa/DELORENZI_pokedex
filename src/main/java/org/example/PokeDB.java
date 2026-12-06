@@ -58,6 +58,42 @@ public class PokeDB {
         return Optional.empty();
     }
 
+    public Optional<Pokemon> getCachedPokemon(String name) {
+        try {
+            if (connection == null || !connection.isValid(5)) {
+                println("La connessione è scaduta o invalida");
+                return Optional.empty();
+            }
+        } catch (SQLException e) {
+            println("La connessione è scaduta o invalida");
+            return Optional.empty();
+        }
+
+        String query = "SELECT * FROM pokemon "
+                + "INNER JOIN name_to_id on pokemon.ID = name_to_id.ID "
+                + "WHERE name_to_id.name = ?";
+        try {
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setString(1, name);
+            ResultSet rs = statement.executeQuery();
+            if (!rs.next()) return Optional.empty();
+            Integer ID = rs.getInt("ID");
+            String type1 = rs.getString("type1");
+            Integer nTypes = rs.getInt("ntypes");
+            String type2 = null;
+            if (nTypes > 1) {
+                type2 = rs.getString("type2");
+            }
+            Types t1 = new Types(1, new Type(type1));
+            Types t2 = new Types(2, new Type(type2));
+            Pokemon res = new Pokemon(ID, name, nTypes == 2 ? List.of(t1, t2) : List.of(t1));
+            return Optional.of(res);
+        } catch (SQLException e) {
+            println("Errore nella query: " + e.getMessage());
+            return Optional.empty();
+        }
+    }
+
     public boolean savePokemonInDB(Pokemon p) {
         try {
             if (connection == null || !connection.isValid(5)) {
@@ -82,6 +118,16 @@ public class PokeDB {
                 statement.setString(4, p.types().get(1).type().name());
                 statement.setInt(5, 2);
             }
+            statement.executeUpdate();
+        } catch (SQLException e) {
+            println("Errore nella query: " + e.getMessage());
+            return false;
+        }
+        query = "INSERT INTO name_to_id(name, ID) VALUES (?, ?)";
+        try {
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setString(1, p.name());
+            statement.setInt(2, p.id());
             statement.executeUpdate();
             return true;
         } catch (SQLException e) {

@@ -27,6 +27,25 @@ public class PokeCache {
         return instance;
     }
 
+    public Optional<Pokemon> getPokemonByName(String name) {
+        Optional<Pokemon> pokemonOptional = dbInstance.getCachedPokemon(name);
+        if (pokemonOptional.isEmpty()) {
+            try {
+                Pokemon p = API.getPokemonByName(name);
+                if (dbInstance.savePokemonInDB(p)) {
+                    println("Pokemon salvato nella cache");
+                }
+                return Optional.of(p);
+            } catch (RuntimeException e) {
+                println("Errore nella query all'API: " + e.getMessage());
+                return Optional.empty();
+            }
+        } else {
+            println("Restituito pokemon " + name + " dalla cache");
+            return pokemonOptional;
+        }
+    }
+
     public Optional<Pokemon> getPokemonByID(Integer ID) {
         Optional<Pokemon> pokemonOptional = dbInstance.getCachedPokemon(ID);
         if (pokemonOptional.isEmpty()) {
